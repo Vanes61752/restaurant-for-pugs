@@ -1,0 +1,2204 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🎄 Мопсячья столовая: Ночь перед Новым годом</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(1200px 800px at 15% -10%, #1b2559 0%, transparent 55%),
+      radial-gradient(1000px 700px at 95% 5%, #2a1740 0%, transparent 55%),
+      #080d20;
+    color: #fff;
+    overflow: hidden;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  button { font-family: inherit; touch-action: manipulation; }
+
+  .app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+
+  /* ============ верхняя панель ============ */
+  .topbar {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 18px;
+    background: rgba(10, 16, 38, .74);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    backdrop-filter: blur(10px);
+    z-index: 40;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand .logo { font-size: 30px; line-height: 1; animation: bob 3s ease-in-out infinite; }
+  .brand h1 { font-size: 19px; margin: 0; letter-spacing: .3px; white-space: nowrap; }
+  .brand .sub { margin: 0; font-size: 11.5px; color: #9fb0d8; white-space: nowrap; }
+
+  .stage { flex: 1; max-width: 470px; min-width: 90px; }
+  .stage-top { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #c9d6f5; margin-bottom: 4px; }
+  .clock { display: flex; align-items: center; gap: 5px; }
+  .clock b { color: #ffd166; font-size: 13.5px; }
+  .stage-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .goal-text { margin-left: auto; color: #ffd166; font-weight: 800; white-space: nowrap; }
+  .stage-bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,.45); }
+  #goalFill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg,#ff5f6d,#ffc371,#7ef0b2); transition: width .35s ease; box-shadow: 0 0 12px rgba(255,195,113,.6); }
+
+  .stats { display: flex; align-items: center; gap: 9px; margin-left: auto; }
+  .stat { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.09); font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .stat .ico { font-size: 16px; }
+  #money { color: #ffd166; display: inline-block; }
+  .money.bump #money, .money.bump .ico { animation: bump .35s ease; }
+  .combo { color: #8fa0c8; transition: .2s; }
+  .combo.on { color: #ffb703; border-color: rgba(255,183,3,.45); box-shadow: 0 0 14px rgba(255,183,3,.28); }
+
+  .icon-btn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.07); color: #fff; font-size: 17px; cursor: pointer; transition: .15s; display: grid; place-items: center; }
+  .icon-btn:hover { background: rgba(255,255,255,.14); transform: translateY(-1px); }
+  #panelBtn { display: none; }
+  #closePanel { display: none; }
+
+  /* ============ раскладка ============ */
+  .layout { flex: 1; display: flex; gap: 14px; padding: 14px; min-height: 0; }
+
+  /* ============ сцена ============ */
+  .scene {
+    flex: 1; position: relative; border-radius: 26px; overflow: hidden;
+    background: #0a1128;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 22px 60px rgba(0,0,0,.55);
+    display: flex; flex-direction: column;
+  }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+
+  /* тёплый свет + виньетка */
+  .scene::before {
+    content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    background:
+      radial-gradient(60% 50% at 50% 62%, rgba(255,190,120,.10), transparent 70%),
+      radial-gradient(ellipse at 50% 48%, transparent 34%, rgba(3,7,17,.58) 100%);
+  }
+
+  /* гирлянда */
+  .garland { position: absolute; top: 0; left: 0; right: 0; height: 56px; display: flex; justify-content: space-around; align-items: flex-start; padding: 0 10px; z-index: 4; pointer-events: none; }
+  .garland::before { content: ''; position: absolute; top: 15px; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, #2e2115 8%, #2e2115 92%, transparent); border-radius: 3px; }
+  .garland i { width: 10px; height: 10px; border-radius: 50%; margin-top: 15px; animation: blink 2.1s ease-in-out infinite; }
+  .garland i:nth-child(odd) { margin-top: 27px; }
+  .garland i:nth-child(4n+1) { color: #ff5f6d; background: #ff5f6d; }
+  .garland i:nth-child(4n+2) { color: #ffd166; background: #ffd166; }
+  .garland i:nth-child(4n+3) { color: #7ef0b2; background: #7ef0b2; }
+  .garland i:nth-child(4n)   { color: #7cb8ff; background: #7cb8ff; }
+
+  /* ============ места ============ */
+  .seats {
+    position: relative; z-index: 3;
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 10px;
+    padding: 96px 9% 6px 3%;
+    align-content: center;
+    justify-items: center;
+  }
+  .seat {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    width: 100%; min-height: 178px;
+    cursor: pointer;
+  }
+  .seat.locked { display: none; }
+
+  .pug { width: 96px; height: 128px; position: relative; z-index: 2; opacity: 0; transform: scale(.5); transition: opacity .2s ease, transform .2s ease; }
+  .pug svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 9px 12px rgba(0,0,0,.45)); }
+  .seat.has .pug { opacity: 1; transform: scale(1); }
+  .seat.has.waiting .pug { animation: idle 3.4s ease-in-out infinite; }
+  .seat.eating .pug { animation: bounce .42s ease-in-out infinite alternate; }
+  .seat.angry .pug { animation: shake .5s ease-in-out; }
+  .seat.leaving .pug { animation: walkOut .5s ease-in forwards; }
+  .seat.entering.from-left .pug { animation: walkInL .72s cubic-bezier(.2,.9,.35,1) both; }
+  .seat.entering.from-right .pug { animation: walkInR .72s cubic-bezier(.2,.9,.35,1) both; }
+  .seat:hover .pug { transform: translateY(-4px) scale(1.03); }
+  .seat.golden .pug svg { filter: drop-shadow(0 0 16px rgba(255,215,90,.95)) drop-shadow(0 9px 12px rgba(0,0,0,.45)); }
+  .seat.shake .pug { animation: shake .35s ease-in-out; }
+
+  .pug .eye { animation: blink 5.2s infinite; transform-box: fill-box; transform-origin: center; }
+  .seat.eating .pug .mouth { animation: chew .32s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  .seat:hover .pug svg { filter: drop-shadow(0 0 12px rgba(255,225,150,.45)) drop-shadow(0 9px 12px rgba(0,0,0,.45)); }
+
+  .table {
+    width: 86px; height: 36px; margin-top: -18px; position: relative; z-index: 3;
+    background: linear-gradient(#a9773f, #6b4426 70%);
+    border-radius: 50%;
+    box-shadow: 0 8px 0 #4e311b, 0 14px 22px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.2);
+  }
+  .table::after {
+    content: ''; position: absolute; left: 50%; top: 6px; transform: translateX(-50%);
+    width: 38px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #fffdf5, #e8dfcb);
+    box-shadow: inset 0 -3px 0 #d3c9b4, 0 2px 4px rgba(0,0,0,.18);
+  }
+
+  .bubble {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 48px; height: 48px; z-index: 4;
+    display: grid; place-items: center;
+    opacity: 0; transition: opacity .2s;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,.45));
+  }
+  .seat.has .bubble { opacity: 1; }
+  .seat.eating .bubble, .seat.angry .bubble, .seat.leaving .bubble { opacity: 0; }
+  .bubble svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bubble .bg { fill: rgba(14, 21, 52, .9); stroke: rgba(255,255,255,.16); stroke-width: 2; }
+  .bubble .ring { fill: none; stroke: #7ef0b2; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 119.4; transition: stroke .3s; }
+  .bubble .food { font-size: 23px; line-height: 1; position: relative; z-index: 1; }
+
+  .mood {
+    position: absolute; right: 8%; top: 30%; z-index: 5;
+    font-size: 19px; line-height: 1; opacity: 0; transform: scale(.5);
+    transition: opacity .2s, transform .2s; pointer-events: none;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,.5));
+  }
+  .mood.on { opacity: 1; transform: scale(1); }
+
+  /* ============ кухня ============ */
+  .kitchen {
+    position: relative; z-index: 6;
+    padding: 10px 14px 12px;
+    background: linear-gradient(180deg, #a9773f 0%, #8a5a34 16%, #6b4426 58%, #4e311b 100%);
+    border-top: 5px solid #d8ab72;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 -14px 34px rgba(0,0,0,.42);
+  }
+  .stove {
+    background: rgba(22, 15, 8, .38);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 14px;
+    padding: 8px 12px 9px;
+    margin-bottom: 9px;
+  }
+  .stove-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  #stoveTitle { font-size: 12.5px; color: #ffe3b3; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pips { display: flex; gap: 5px; flex: none; }
+  .pips i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.2); transition: .2s; }
+  .pips i.on { background: #7ef0b2; box-shadow: 0 0 9px #7ef0b2; }
+  .stove-track {
+    position: relative; height: 18px; border-radius: 99px;
+    background: rgba(0,0,0,.42);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.55);
+    overflow: hidden; cursor: pointer;
+    touch-action: manipulation;
+  }
+  .stove-zone {
+    position: absolute; top: 0; bottom: 0; border-radius: 8px;
+    background: linear-gradient(180deg, #a8ffd6, #2fd47f);
+    box-shadow: 0 0 14px rgba(126,240,178,.85);
+    transition: left .18s ease, width .18s ease, opacity .2s;
+  }
+  .stove-needle {
+    position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px;
+    border-radius: 3px; background: #fff;
+    box-shadow: 0 0 10px rgba(255,255,255,.95);
+  }
+  .stove.idle .stove-zone, .stove.idle .stove-needle { opacity: 0; }
+  .stove.shake { animation: shake .35s ease-in-out; }
+
+  .dishes { display: flex; gap: 10px; }
+  .dish {
+    flex: 1; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 10px 6px 8px;
+    border-radius: 15px;
+    background: linear-gradient(180deg, #fffdf6, #efe3cd);
+    border: 2px solid #d9c7a8;
+    box-shadow: 0 5px 0 #b99a6b, 0 10px 18px rgba(0,0,0,.35), inset 0 2px 0 #fff;
+    color: #4a3427; cursor: pointer;
+    transition: transform .15s, box-shadow .15s, background .15s;
+  }
+  .dish:hover { transform: translateY(-2px); }
+  .dish .emoji { font-size: 27px; line-height: 1.1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.16)); }
+  .dish .nm { font-size: 11.5px; font-weight: 700; opacity: .8; }
+  .dish .val { position: absolute; top: 5px; right: 7px; font-size: 10.5px; font-weight: 800; color: #8a6a2a; }
+  .dish .count {
+    position: absolute; top: -8px; left: -5px; min-width: 21px; height: 21px; padding: 0 6px;
+    border-radius: 99px; background: #2fd47f; color: #06331d;
+    font-size: 11px; font-weight: 800; display: none; place-items: center;
+    box-shadow: 0 2px 7px rgba(0,0,0,.35);
+  }
+  .dish.active {
+    border-color: #ffb703;
+    box-shadow: 0 0 0 3px rgba(255,183,3,.42), 0 5px 0 #b98a00, 0 14px 24px rgba(255,183,3,.35), inset 0 2px 0 #fff;
+    transform: translateY(-3px);
+  }
+  .dish.ready { background: linear-gradient(180deg, #effff6, #c4f7dd); border-color: #2fd47f; }
+
+  .seat.can-serve .bubble { filter: drop-shadow(0 0 10px rgba(126,240,178,.95)); }
+  .seat.can-serve .bubble .food { animation: pulseFood 1s ease-in-out infinite; }
+
+  /* ============ панель улучшений ============ */
+  .panel {
+    width: 322px; flex: none;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 16px;
+    border-radius: 26px;
+    background: rgba(16, 23, 52, .8);
+    border: 1px solid rgba(255,255,255,.08);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; }
+  .panel-head h2 { margin: 0; font-size: 18px; }
+  .upgrades { flex: 1; overflow-y: auto; padding-right: 4px; margin: 0 -4px; }
+  .upgrades::-webkit-scrollbar { width: 6px; }
+  .upgrades::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }
+  .upgrades::-webkit-scrollbar-track { background: transparent; }
+
+  .upg { display: flex; gap: 12px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); margin-bottom: 10px; transition: .15s; }
+  .upg:hover { background: rgba(255,255,255,.08); }
+  .upg-ico { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.08); display: grid; place-items: center; font-size: 22px; flex: none; }
+  .upg-body { flex: 1; min-width: 0; }
+  .upg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .upg-name { font-size: 13.5px; font-weight: 700; }
+  .upg-lvl { font-size: 10.5px; color: #9fb0d8; background: rgba(255,255,255,.08); padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+  .upg-desc { margin: 3px 0 8px; font-size: 11.5px; color: #9fb0d8; line-height: 1.35; }
+  .buy {
+    width: 100%; padding: 7px 10px; border-radius: 10px; border: none;
+    background: linear-gradient(180deg, #ffd166, #f0a500);
+    color: #3a2600; font-weight: 800; font-size: 12.5px; cursor: pointer;
+    transition: transform .15s, box-shadow .15s, background .15s;
+  }
+  .buy:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(240,165,0,.35); }
+  .buy:disabled { background: rgba(255,255,255,.08); color: #7d8bb5; cursor: not-allowed; box-shadow: none; }
+  .upg.maxed { opacity: .55; }
+  .upg.maxed .buy { background: rgba(126, 240, 178, .16); color: #7ef0b2; }
+
+  .panel-stats { display: flex; justify-content: space-between; font-size: 11.5px; color: #9fb0d8; padding: 2px 4px; }
+  .panel-stats b { color: #ffd166; }
+  .reset { padding: 10px; border-radius: 12px; border: 1px solid rgba(255,120,140,.3); background: rgba(255,90,110,.1); color: #ffb3c0; font-weight: 600; font-size: 12.5px; cursor: pointer; transition: .15s; }
+  .reset:hover { background: rgba(255,90,110,.2); }
+
+  /* ============ эффекты ============ */
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 130; overflow: hidden; }
+  .float { position: absolute; font-weight: 800; font-size: 18px; white-space: nowrap; transform: translate(-50%,-50%); text-shadow: 0 2px 10px rgba(0,0,0,.65); }
+  .float.coin { color: #ffd166; font-size: 20px; }
+  .float.bad { color: #ff8fa3; font-size: 15px; }
+  .float.hint { color: #bcd0ff; font-size: 15px; }
+  .float.angry { font-size: 28px; }
+  .float.say {
+    background: rgba(255,253,247,.96); color: #3a2a1a; font-size: 13px;
+    padding: 5px 12px; border-radius: 14px; font-weight: 700;
+    box-shadow: 0 6px 16px rgba(0,0,0,.3);
+  }
+  .float.perfect { color: #ffd166; font-size: 19px; }
+  .float.good { color: #7ef0b2; font-size: 18px; }
+  .float.say::after {
+    content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+    border: 7px solid transparent; border-top-color: rgba(255,253,247,.96); border-bottom: 0;
+  }
+  .heart { position: absolute; font-size: 20px; transform: translate(-50%,-50%); }
+  .spark { position: absolute; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 10px currentColor; }
+  .coin-fly { position: absolute; left: 0; top: 0; font-size: 20px; transform: translate(-50%,-50%); filter: drop-shadow(0 2px 5px rgba(0,0,0,.4)); }
+
+  #toast {
+    position: fixed; left: 50%; top: 80px; transform: translate(-50%, -18px);
+    opacity: 0; pointer-events: none; z-index: 160;
+    background: rgba(20,28,64,.96); border: 1px solid rgba(255,215,120,.35);
+    color: #ffe9b8; padding: 10px 18px; border-radius: 14px;
+    font-weight: 600; font-size: 14px; text-align: center;
+    transition: opacity .25s, transform .25s;
+    box-shadow: 0 12px 30px rgba(0,0,0,.45);
+    max-width: 88vw;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ============ сюжетные карточки ============ */
+  .story {
+    position: fixed; inset: 0; z-index: 200;
+    display: grid; place-items: center;
+    background: rgba(5, 9, 20, .62);
+    backdrop-filter: blur(8px);
+    padding: 20px;
+    opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s;
+  }
+  .story.show { opacity: 1; visibility: visible; }
+  .story-card {
+    width: min(580px, 94vw); cursor: pointer;
+    background: linear-gradient(180deg, rgba(30, 40, 84, .97), rgba(14, 20, 44, .98));
+    border: 1px solid rgba(255,209,102,.28);
+    border-radius: 24px;
+    padding: 26px 28px 24px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.08);
+    text-align: center;
+    transform: translateY(18px) scale(.97);
+    transition: transform .35s;
+  }
+  .story.show .story-card { transform: none; }
+  .story-portrait {
+    width: 72px; height: 72px; margin: 0 auto 10px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #34426e, #141a33);
+    display: grid; place-items: center; font-size: 38px;
+    border: 2px solid rgba(255,209,102,.4);
+    box-shadow: 0 0 28px rgba(255,209,102,.2); overflow: hidden;
+  }
+  .story-portrait svg { width: 58px; height: 78px; }
+  .story-name { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #ffd166; font-weight: 800; }
+  .story-title { font-size: 21px; margin: 7px 0 10px; line-height: 1.3; }
+  .story-title.big { font-size: 27px; color: #ffe9a8; }
+  .story-text { font-size: 15px; line-height: 1.68; color: #dbe4ff; margin: 0 0 16px; min-height: 82px; }
+  .story-stats { font-size: 12.5px; color: #9fb0d8; margin-bottom: 16px; }
+  .story-btn {
+    padding: 13px 34px; border-radius: 15px; border: none; cursor: pointer;
+    font-size: 16px; font-weight: 800; color: #3a2600;
+    background: linear-gradient(180deg, #ffe08a, #f0a500);
+    box-shadow: 0 10px 26px rgba(240,165,0,.32), inset 0 1px 0 rgba(255,255,255,.6);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .story-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(240,165,0,.46), inset 0 1px 0 rgba(255,255,255,.6); }
+
+  /* ============ интро ============ */
+  .intro {
+    position: fixed; inset: 0; z-index: 210;
+    display: grid; place-items: center;
+    background: radial-gradient(900px 620px at 50% 38%, rgba(62, 84, 190, .5), rgba(6,10,26,.95) 72%);
+    backdrop-filter: blur(6px);
+    transition: opacity .5s, visibility .5s;
+    padding: 20px;
+  }
+  .intro.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .intro-card {
+    text-align: center; max-width: 580px; max-height: 92vh; overflow-y: auto;
+    background: rgba(12, 18, 42, .6); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 28px; padding: 26px 30px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+  }
+  #introPug { width: 126px; height: 168px; margin: 0 auto 2px; animation: bob 3s ease-in-out infinite; }
+  #introPug svg { width: 100%; height: 100%; filter: drop-shadow(0 14px 22px rgba(0,0,0,.5)); }
+  .intro h1 { font-size: clamp(26px, 5vw, 38px); margin: 4px 0 6px; text-shadow: 0 4px 24px rgba(255,209,102,.35); }
+  .intro .lead { color: #c3d0f0; font-size: 14.5px; line-height: 1.6; margin: 0 0 18px; }
+  .rules { display: grid; gap: 8px; margin: 0 auto 22px; max-width: 380px; text-align: left; }
+  .rules div { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09); padding: 9px 12px; border-radius: 12px; font-size: 13px; }
+  .rules span { font-size: 19px; }
+  .start-btn {
+    padding: 14px 34px; border-radius: 16px; border: none; cursor: pointer;
+    font-size: 17px; font-weight: 800; color: #3a2600;
+    background: linear-gradient(180deg, #ffe08a, #f0a500);
+    box-shadow: 0 10px 30px rgba(240,165,0,.35), inset 0 1px 0 rgba(255,255,255,.6);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .start-btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 38px rgba(240,165,0,.5), inset 0 1px 0 rgba(255,255,255,.6); }
+
+  /* ============ анимации ============ */
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes idle { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-1deg); } }
+  @keyframes bounce { from { transform: translateY(0) scale(1); } to { transform: translateY(-9px) scale(1.04); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px) rotate(-3deg); } 40% { transform: translateX(8px) rotate(3deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+  @keyframes blink { 0%,93%,100% { opacity: 1; transform: scaleY(1); } 96% { opacity: .15; transform: scaleY(.08); } }
+  @keyframes chew { from { transform: scaleY(1); } to { transform: scaleY(.55) translateY(2px); } }
+  @keyframes walkInL { 0% { transform: translateX(-140px) rotate(-9deg); opacity: 0; } 35% { opacity: 1; } 55% { transform: translateX(-40px) rotate(5deg); } 100% { transform: translateX(0) rotate(0); opacity: 1; } }
+  @keyframes walkInR { 0% { transform: translateX(140px) rotate(9deg); opacity: 0; } 35% { opacity: 1; } 55% { transform: translateX(40px) rotate(-5deg); } 100% { transform: translateX(0) rotate(0); opacity: 1; } }
+  @keyframes walkOut { 0% { transform: translateX(0) rotate(0); opacity: 1; } 100% { transform: translateX(-150px) rotate(-7deg); opacity: 0; } }
+  @keyframes glowPulse { 0%,100% { opacity: .85; } 50% { opacity: 1; } }
+  @keyframes winSnow { 0% { transform: translateY(-50px); opacity: 0; } 12% { opacity: .95; } 100% { transform: translateY(310px); opacity: 0; } }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+  @keyframes pulseFood { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+
+  /* ============ планшеты и телефоны ============ */
+  @media (max-width: 1024px) {
+    #panelBtn { display: grid; }
+    #closePanel { display: grid; }
+    .panel {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(340px, 88vw); z-index: 90;
+      border-radius: 0; transform: translateX(112%);
+      transition: transform .32s cubic-bezier(.2,.8,.3,1);
+      padding-top: calc(16px + env(safe-area-inset-top));
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+    .panel.open { transform: none; }
+  }
+
+  @media (max-width: 820px) {
+    .topbar {
+      flex-wrap: wrap; gap: 6px 10px;
+      padding: 8px 12px;
+      padding-top: calc(8px + env(safe-area-inset-top));
+    }
+    .brand { flex: 1 1 auto; min-width: 0; }
+    .brand .logo { font-size: 24px; }
+    .brand h1 { font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+    .brand .sub { display: none; }
+    .stage { order: 3; flex: 1 1 100%; max-width: none; }
+    .stage-top { gap: 6px; }
+    .stage-name { display: none; }
+    .stats { gap: 6px; }
+    .stat { padding: 4px 8px; font-size: 12.5px; }
+    .stat .ico { font-size: 14px; }
+    .icon-btn { width: 34px; height: 34px; font-size: 15px; }
+    .layout { padding: 8px; gap: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .scene { border-radius: 18px; }
+    .seats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 54px 4px 2px; gap: 0 4px; }
+    .seat { min-height: 118px; }
+    .pug { width: 70px; height: 94px; }
+    .pug svg { filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+    .table { width: 62px; height: 26px; margin-top: -10px; }
+    .table::after { width: 26px; height: 11px; }
+    .bubble { width: 38px; height: 38px; }
+    .bubble .food { font-size: 18px; }
+    .mood { font-size: 16px; }
+    .kitchen { padding: 6px 6px 8px; }
+    .stove { padding: 5px 8px 6px; margin-bottom: 6px; }
+    .stove-head { margin-bottom: 4px; }
+    .stove-track { height: 14px; }
+    #stoveTitle { font-size: 11.5px; }
+    .dishes { gap: 5px; }
+    .dish { padding: 6px 2px 5px; border-radius: 10px; border-width: 1.5px; }
+    .dish .emoji { font-size: 20px; }
+    .dish .nm { font-size: 9px; }
+    .dish .val { font-size: 8.5px; top: 3px; right: 4px; }
+    .dish .count { min-width: 17px; height: 17px; font-size: 9.5px; top: -6px; left: -3px; }
+    #toast { top: calc(86px + env(safe-area-inset-top)); font-size: 13px; }
+    .story-card { padding: 20px 18px 18px; max-height: 88vh; overflow-y: auto; }
+    .story-title { font-size: 18px; }
+    .story-title.big { font-size: 22px; }
+    .story-text { font-size: 14px; min-height: 0; }
+    .story-portrait { width: 60px; height: 60px; font-size: 32px; }
+    .story-portrait svg { width: 48px; height: 66px; }
+    .story-btn { padding: 11px 26px; font-size: 15px; }
+    .intro-card { padding: 20px 18px; }
+    .intro h1 { font-size: 24px; }
+    .rules div { font-size: 12px; }
+  }
+
+  /* очень узкие телефоны */
+  @media (max-width: 380px) {
+    .stat { padding: 3px 6px; font-size: 11.5px; }
+    .stat .ico { font-size: 12px; }
+    .icon-btn { width: 30px; height: 30px; font-size: 14px; }
+    .brand h1 { font-size: 12px; }
+    .brand .logo { font-size: 21px; }
+    .stage-top { font-size: 10.5px; }
+  }
+
+  /* маленькие телефоны по высоте */
+  @media (max-height: 640px) and (max-width: 820px) {
+    .seat { min-height: 96px; }
+    .pug { width: 58px; height: 78px; }
+    .table { width: 52px; height: 22px; margin-top: -8px; }
+    .table::after { width: 22px; height: 10px; }
+    .seats { padding-top: 46px; }
+    .bubble { width: 34px; height: 34px; }
+    .bubble .food { font-size: 16px; }
+    .mood { font-size: 14px; }
+  }
+
+  /* ландшафт на телефоне */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .topbar { flex-wrap: nowrap; gap: 8px; padding: 5px 10px; }
+    .brand .logo { font-size: 20px; }
+    .brand h1 { font-size: 13px; }
+    .stage { order: 2; flex: 1 1 auto; min-width: 90px; max-width: 320px; }
+    .stage-name { display: none; }
+    .stats { order: 3; }
+    .layout { padding: 6px; gap: 6px; }
+    .kitchen { display: flex; gap: 8px; align-items: stretch; padding: 5px 8px 6px; }
+    .stove { flex: 1 1 55%; margin-bottom: 0; }
+    .dishes { flex: 0 0 42%; }
+    .seats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 44px 4px 2px; }
+    .seat { min-height: 88px; }
+    .pug { width: 54px; height: 74px; }
+    .table { width: 50px; height: 21px; margin-top: -8px; }
+    .table::after { width: 21px; height: 9px; }
+    .bubble { width: 32px; height: 32px; }
+    .bubble .food { font-size: 15px; }
+    .mood { font-size: 14px; top: 22%; }
+  }
+
+  /* на тач-экранах не оставлять залипший hover */
+  @media (hover: none) {
+    .dish:hover, .icon-btn:hover, .buy:hover, .story-btn:hover, .start-btn:hover, .reset:hover { transform: none; }
+    .seat:hover .pug { transform: none; }
+  }
+
+
+  /* ============ выбор устройства ============ */
+  .picker {
+    position: fixed; inset: 0; z-index: 300;
+    display: grid; place-items: center;
+    background: radial-gradient(800px 620px at 50% 35%, rgba(62, 84, 190, .55), rgba(6, 10, 26, .96) 72%);
+    backdrop-filter: blur(10px);
+    padding: 18px;
+    transition: opacity .35s, visibility .35s;
+  }
+  .picker.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .picker-card {
+    width: min(520px, 94vw); max-height: 92vh; overflow-y: auto;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 40, 84, .97), rgba(14, 20, 44, .98));
+    border: 1px solid rgba(255,209,102,.28);
+    border-radius: 26px; padding: 26px 24px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.65);
+  }
+  .picker-logo { font-size: 46px; line-height: 1; animation: bob 3s ease-in-out infinite; }
+  .picker h2 { margin: 8px 0 4px; font-size: 24px; }
+  .picker p { margin: 0 0 18px; color: #c3d0f0; font-size: 13.5px; line-height: 1.5; }
+  .picker-options { display: grid; gap: 10px; }
+  .pick {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    padding: 13px 16px; border-radius: 16px; cursor: pointer;
+    background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.1);
+    color: #fff; transition: .15s; font-family: inherit;
+  }
+  .pick:hover { background: rgba(255,255,255,.1); border-color: rgba(255,209,102,.5); transform: translateY(-1px); }
+  .pick .ic { font-size: 30px; width: 44px; text-align: center; flex: none; }
+  .pick b { display: block; font-size: 15px; }
+  .pick small { display: block; color: #9fb0d8; font-size: 11.5px; margin-top: 2px; line-height: 1.35; }
+  .pick.auto { border-color: rgba(126,240,178,.7); box-shadow: 0 0 0 3px rgba(126,240,178,.14); }
+  .picker-skip { margin-top: 14px; background: none; border: none; color: #8fa0c8; font-size: 12.5px; cursor: pointer; text-decoration: underline; font-family: inherit; }
+
+  /* большая кнопка готовки — только в телефонном режиме */
+  .cook-btn {
+    display: none;
+    width: 100%; margin-top: 7px; padding: 10px;
+    border-radius: 12px; border: none; cursor: pointer;
+    background: linear-gradient(180deg, #ffd166, #f0a500);
+    color: #3a2600; font-size: 15px; font-weight: 900; letter-spacing: .04em;
+    box-shadow: 0 4px 0 #b98a00, 0 8px 16px rgba(0,0,0,.3);
+    touch-action: manipulation;
+  }
+  .cook-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b98a00; }
+  body.mode-phone .cook-btn { display: block; }
+
+  /* строка устройства в панели */
+  .panel-device {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 12px;
+    background: rgba(255,255,255,.05);
+    font-size: 12px; color: #9fb0d8;
+  }
+  .panel-device b { color: #dbe4ff; }
+  .panel-device button {
+    background: rgba(255,209,102,.14); border: 1px solid rgba(255,209,102,.3);
+    color: #ffd166; font-size: 11.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 9px; cursor: pointer; font-family: inherit;
+  }
+
+  /* ============ телефонный режим ============ */
+  body.mode-phone .topbar {
+    flex-wrap: wrap; gap: 6px 10px;
+    padding: 8px 12px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+  }
+  body.mode-phone .brand { flex: 1 1 auto; min-width: 0; }
+  body.mode-phone .brand .logo { font-size: 24px; }
+  body.mode-phone .brand h1 { font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+  body.mode-phone .brand .sub { display: none; }
+  body.mode-phone .stage { order: 3; flex: 1 1 100%; max-width: none; }
+  body.mode-phone .stage-name { display: none; }
+  body.mode-phone .stats { gap: 6px; }
+  body.mode-phone .stat { padding: 4px 8px; font-size: 12.5px; }
+  body.mode-phone .icon-btn { width: 34px; height: 34px; font-size: 15px; }
+  body.mode-phone #panelBtn, body.mode-phone #closePanel { display: grid; }
+  body.mode-phone .layout { padding: 8px; gap: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  body.mode-phone .scene { border-radius: 18px; }
+  body.mode-phone .seats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 54px 4px 2px; gap: 0 4px; }
+  body.mode-phone .seat { min-height: 140px; }
+  body.mode-phone .pug { width: 72px; height: 96px; }
+  body.mode-phone .pug svg { filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+  body.mode-phone .table { width: 62px; height: 26px; margin-top: -10px; }
+  body.mode-phone .table::after { width: 26px; height: 11px; }
+  body.mode-phone .bubble { width: 38px; height: 38px; }
+  body.mode-phone .bubble .food { font-size: 18px; }
+  body.mode-phone .mood { font-size: 16px; }
+  body.mode-phone .kitchen { padding: 8px 8px 10px; }
+  body.mode-phone .stove { padding: 6px 9px 8px; margin-bottom: 8px; }
+  body.mode-phone .stove-track { height: 18px; }
+  body.mode-phone #stoveTitle { font-size: 11.5px; }
+  body.mode-phone .dishes { gap: 6px; }
+  body.mode-phone .dish { padding: 8px 3px 6px; border-radius: 12px; }
+  body.mode-phone .dish .emoji { font-size: 23px; }
+  body.mode-phone .dish .nm { font-size: 9.5px; }
+  body.mode-phone .dish .val { font-size: 9px; top: 3px; right: 4px; }
+  body.mode-phone .panel {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(340px, 88vw); z-index: 90;
+    border-radius: 0; transform: translateX(112%);
+    transition: transform .32s cubic-bezier(.2,.8,.3,1);
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  body.mode-phone .panel.open { transform: none; }
+  body.mode-phone #toast { top: calc(86px + env(safe-area-inset-top)); font-size: 13px; }
+  body.mode-phone .story-card { padding: 20px 18px 18px; max-height: 88vh; overflow-y: auto; }
+
+  /* ============ планшетный режим ============ */
+  body.mode-tablet #panelBtn, body.mode-tablet #closePanel { display: grid; }
+  body.mode-tablet .panel {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(340px, 88vw); z-index: 90;
+    border-radius: 0; transform: translateX(112%);
+    transition: transform .32s cubic-bezier(.2,.8,.3,1);
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  body.mode-tablet .panel.open { transform: none; }
+  body.mode-tablet .layout { padding: 10px; gap: 10px; }
+  body.mode-tablet .seats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 74px 5% 6px 3%; }
+  body.mode-tablet .seat { min-height: 156px; }
+  body.mode-tablet .pug { width: 86px; height: 116px; }
+  body.mode-tablet .table { width: 74px; height: 30px; margin-top: -14px; }
+  body.mode-tablet .table::after { width: 32px; height: 14px; }
+  body.mode-tablet .bubble { width: 42px; height: 42px; }
+  body.mode-tablet .stage { max-width: 380px; }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🎄</span>
+      <div>
+        <h1>Мопсячья столовая</h1>
+        <p class="sub">Ночь перед Новым годом 🐾</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-top">
+        <span class="clock">🕰️ <b id="clock">18:00</b></span>
+        <span class="stage-name" id="stageName">Первая смена</span>
+        <span class="goal-text" id="goalText">0 / 8</span>
+      </div>
+      <div class="stage-bar"><div id="goalFill"></div></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat money" id="moneyBox"><span class="ico">🪙</span><b id="money">0</b></div>
+      <div class="stat combo" id="comboBox"><span class="ico">🔥</span><b id="combo">×1.0</b></div>
+      <button class="icon-btn" id="muteBtn" title="Звук">🔊</button>
+      <button class="icon-btn" id="panelBtn" title="Улучшения">🎁</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="scene">
+      <!-- ===== интерьер столовой ===== -->
+      <svg class="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3a4f57"/>
+            <stop offset="1" stop-color="#1a262c"/>
+          </linearGradient>
+          <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8a5f3c"/>
+            <stop offset="1" stop-color="#3a2617"/>
+          </linearGradient>
+          <linearGradient id="nightG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#081233"/>
+            <stop offset=".55" stop-color="#152a63"/>
+            <stop offset="1" stop-color="#2b3f7d"/>
+          </linearGradient>
+          <radialGradient id="moonG">
+            <stop offset="0" stop-color="#fff8dc" stop-opacity=".95"/>
+            <stop offset=".35" stop-color="#ffeaa8" stop-opacity=".5"/>
+            <stop offset="1" stop-color="#ffeaa8" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="lampG">
+            <stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="treeG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3d8f5c"/>
+            <stop offset="1" stop-color="#14512f"/>
+          </linearGradient>
+          <linearGradient id="trunkG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7a4e2c"/>
+            <stop offset="1" stop-color="#4a2f1a"/>
+          </linearGradient>
+          <radialGradient id="rugG">
+            <stop offset="0" stop-color="#8c2737"/>
+            <stop offset="1" stop-color="#4e1520"/>
+          </radialGradient>
+          <clipPath id="winClip"><rect x="256" y="76" width="688" height="298" rx="18"/></clipPath>
+        </defs>
+
+        <!-- стены и пол -->
+        <rect width="1200" height="800" fill="url(#wallG)"/>
+        <g stroke="#0f1a1f" stroke-opacity=".45" stroke-width="4">
+          <line x1="90" y1="0" x2="90" y2="560"/><line x1="180" y1="0" x2="180" y2="560"/>
+          <line x1="270" y1="0" x2="270" y2="560"/><line x1="360" y1="0" x2="360" y2="560"/>
+          <line x1="450" y1="0" x2="450" y2="560"/><line x1="540" y1="0" x2="540" y2="560"/>
+          <line x1="630" y1="0" x2="630" y2="560"/><line x1="720" y1="0" x2="720" y2="560"/>
+          <line x1="810" y1="0" x2="810" y2="560"/><line x1="900" y1="0" x2="900" y2="560"/>
+          <line x1="990" y1="0" x2="990" y2="560"/><line x1="1080" y1="0" x2="1080" y2="560"/>
+          <line x1="1170" y1="0" x2="1170" y2="560"/>
+        </g>
+        <rect y="536" width="1200" height="52" fill="#22323a"/>
+        <rect y="536" width="1200" height="8" fill="#33474f"/>
+        <rect y="588" width="1200" height="212" fill="url(#floorG)"/>
+        <g stroke="#2b1a0e" stroke-opacity=".3" stroke-width="3">
+          <line x1="0" y1="632" x2="1200" y2="632"/>
+          <line x1="0" y1="690" x2="1200" y2="690"/>
+          <line x1="0" y1="752" x2="1200" y2="752"/>
+        </g>
+
+        <!-- ковёр -->
+        <ellipse cx="600" cy="668" rx="440" ry="128" fill="url(#rugG)"/>
+        <ellipse cx="600" cy="668" rx="440" ry="128" fill="none" stroke="#d8a54a" stroke-opacity=".5" stroke-width="8"/>
+        <ellipse cx="600" cy="668" rx="378" ry="102" fill="none" stroke="#d8a54a" stroke-opacity=".26" stroke-width="3"/>
+
+        <!-- окно -->
+        <g>
+          <rect x="238" y="58" width="724" height="334" rx="30" fill="#4a2f1a"/>
+          <rect x="256" y="76" width="688" height="298" rx="18" fill="url(#nightG)"/>
+          <circle cx="345" cy="152" r="76" fill="url(#moonG)"/>
+          <circle cx="345" cy="152" r="28" fill="#fff6d0"/>
+          <circle cx="335" cy="144" r="6" fill="#f2e3b0" opacity=".6"/>
+          <circle cx="356" cy="160" r="4" fill="#f2e3b0" opacity=".45"/>
+          <g fill="#fff">
+            <circle cx="430" cy="118" r="2.2" opacity=".9"/><circle cx="470" cy="146" r="1.6" opacity=".7"/>
+            <circle cx="512" cy="104" r="1.9" opacity=".85"/><circle cx="560" cy="132" r="1.4" opacity=".6"/>
+            <circle cx="610" cy="112" r="2.4" opacity=".9"/><circle cx="660" cy="140" r="1.5" opacity=".65"/>
+            <circle cx="706" cy="108" r="2" opacity=".8"/><circle cx="758" cy="128" r="1.6" opacity=".7"/>
+            <circle cx="806" cy="112" r="2.2" opacity=".9"/><circle cx="858" cy="142" r="1.5" opacity=".6"/>
+            <circle cx="900" cy="120" r="2" opacity=".8"/>
+          </g>
+          <!-- холмы -->
+          <path d="M256 300 Q400 248 560 298 T944 290 L944 374 L256 374 Z" fill="#1a2a5c"/>
+          <!-- город -->
+          <g fill="#101a3d">
+            <rect x="290" y="300" width="60" height="74"/><rect x="356" y="318" width="46" height="56"/>
+            <rect x="410" y="290" width="70" height="84"/><rect x="490" y="312" width="52" height="62"/>
+            <rect x="550" y="298" width="64" height="76"/><rect x="622" y="320" width="40" height="54"/>
+            <rect x="670" y="294" width="72" height="80"/><rect x="752" y="314" width="50" height="60"/>
+            <rect x="812" y="298" width="66" height="76"/><rect x="886" y="320" width="42" height="54"/>
+          </g>
+          <g fill="#0b1330">
+            <path d="M282 300 L320 268 L358 300 Z"/><path d="M348 318 L379 294 L410 318 Z"/>
+            <path d="M400 290 L445 256 L490 290 Z"/><path d="M482 312 L516 288 L550 312 Z"/>
+            <path d="M540 298 L582 268 L624 298 Z"/><path d="M614 320 L642 300 L670 320 Z"/>
+            <path d="M660 294 L706 260 L752 294 Z"/><path d="M744 314 L777 292 L810 314 Z"/>
+            <path d="M802 298 L845 266 L888 298 Z"/><path d="M878 320 L907 300 L936 320 Z"/>
+          </g>
+          <g fill="#ffcf6a" opacity=".9">
+            <rect x="300" y="316" width="10" height="12" rx="2"/><rect x="320" y="316" width="10" height="12" rx="2"/>
+            <rect x="366" y="330" width="9" height="10" rx="2"/><rect x="422" y="308" width="10" height="12" rx="2"/>
+            <rect x="444" y="308" width="10" height="12" rx="2"/><rect x="500" y="324" width="9" height="10" rx="2"/>
+            <rect x="560" y="312" width="10" height="11" rx="2"/><rect x="580" y="312" width="10" height="11" rx="2"/>
+            <rect x="680" y="308" width="10" height="12" rx="2"/><rect x="702" y="308" width="10" height="12" rx="2"/>
+            <rect x="762" y="326" width="9" height="10" rx="2"/><rect x="822" y="312" width="10" height="12" rx="2"/>
+            <rect x="844" y="312" width="10" height="12" rx="2"/><rect x="894" y="330" width="9" height="10" rx="2"/>
+          </g>
+          <!-- снежная земля -->
+          <path d="M256 364 Q420 348 600 364 T944 360 L944 374 L256 374 Z" fill="#dbe6ff"/>
+          <!-- рама -->
+          <rect x="592" y="76" width="14" height="298" fill="#4a2f1a"/>
+          <rect x="256" y="214" width="688" height="14" fill="#4a2f1a"/>
+          <rect x="256" y="76" width="688" height="298" rx="18" fill="none" stroke="#5e3b22" stroke-width="10"/>
+          <!-- подоконник -->
+          <rect x="228" y="384" width="744" height="16" rx="8" fill="#e8f0ff"/>
+          <rect x="236" y="396" width="728" height="10" rx="5" fill="#cfdcf5"/>
+          <g id="winSnow" clip-path="url(#winClip)"></g>
+        </g>
+
+        <!-- венок на стене -->
+        <g transform="translate(128 330)">
+          <circle r="44" fill="none" stroke="#2f6b43" stroke-width="18"/>
+          <circle r="44" fill="none" stroke="#3d8f5c" stroke-width="9" stroke-dasharray="9 11"/>
+          <circle r="44" fill="none" stroke="#d92b3f" stroke-width="5" stroke-dasharray="5 22"/>
+          <circle cx="0" cy="46" r="9" fill="#ef4257"/>
+          <path d="M-17 52 L17 52 L9 74 L-9 74 Z" fill="#d92b3f"/>
+        </g>
+
+        <!-- подвесные лампы -->
+        <g>
+          <line x1="150" y1="0" x2="150" y2="86" stroke="#2a1d12" stroke-width="5"/>
+          <path d="M116 86 L184 86 L168 120 L132 120 Z" fill="#8a5a34"/>
+          <ellipse cx="150" cy="122" rx="19" ry="6" fill="#ffe9b0"/>
+          <circle cx="150" cy="148" r="86" fill="url(#lampG)"/>
+        </g>
+        <g>
+          <line x1="1050" y1="0" x2="1050" y2="74" stroke="#2a1d12" stroke-width="5"/>
+          <path d="M1018 74 L1082 74 L1068 106 L1032 106 Z" fill="#8a5a34"/>
+          <ellipse cx="1050" cy="108" rx="17" ry="6" fill="#ffe9b0"/>
+          <circle cx="1050" cy="132" r="78" fill="url(#lampG)"/>
+        </g>
+
+        <!-- ёлка -->
+        <g transform="translate(1085 0)">
+          <rect x="-17" y="500" width="34" height="72" rx="7" fill="url(#trunkG)"/>
+          <path d="M0 128 L84 306 L-84 306 Z" fill="url(#treeG)"/>
+          <path d="M0 196 L106 416 L-106 416 Z" fill="url(#treeG)"/>
+          <path d="M0 276 L128 526 L-128 526 Z" fill="url(#treeG)"/>
+          <path d="M0 66 L9 94 L38 102 L9 110 L0 138 L-9 110 L-38 102 L-9 94 Z" fill="#ffd166"/>
+          <circle cx="0" cy="102" r="30" fill="#ffd166" opacity=".18"/>
+          <g>
+            <circle cx="-34" cy="336" r="10" fill="#e63946"/>
+            <circle cx="36" cy="356" r="10" fill="#ffd166"/>
+            <circle cx="-4" cy="386" r="10" fill="#7cb8ff"/>
+            <circle cx="62" cy="448" r="10" fill="#e63946"/>
+            <circle cx="-64" cy="458" r="10" fill="#ffd166"/>
+            <circle cx="18" cy="476" r="10" fill="#7ef0b2"/>
+            <circle cx="-22" cy="500" r="10" fill="#7cb8ff"/>
+            <circle cx="76" cy="498" r="10" fill="#ef4257"/>
+          </g>
+          <g class="treeLights" fill="#ffe08a">
+            <circle cx="-18" cy="300" r="4"/><circle cx="26" cy="318" r="4"/>
+            <circle cx="-46" cy="392" r="4"/><circle cx="4" cy="410" r="4"/>
+            <circle cx="48" cy="420" r="4"/><circle cx="-30" cy="452" r="4"/>
+            <circle cx="34" cy="470" r="4"/><circle cx="-58" cy="492" r="4"/>
+            <circle cx="14" cy="506" r="4"/>
+          </g>
+          <g>
+            <rect x="-98" y="526" width="56" height="42" rx="7" fill="#c8323f"/>
+            <rect x="-98" y="542" width="56" height="9" fill="#ffd166"/>
+            <rect x="42" y="534" width="50" height="38" rx="7" fill="#2e7d4f"/>
+            <rect x="61" y="534" width="9" height="38" fill="#ffd166"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="garland" id="garland"></div>
+      <div class="seats" id="seats"></div>
+      <div class="kitchen">
+        <div class="stove idle" id="stove">
+          <div class="stove-head">
+            <span id="stoveTitle">🍳 Выбери блюдо, чтобы начать готовить</span>
+            <span class="pips" id="stovePips"><i></i><i></i><i></i></span>
+          </div>
+          <div class="stove-track" id="stoveTrack">
+            <div class="stove-zone" id="stoveZone"></div>
+            <div class="stove-needle" id="stoveNeedle"></div>
+          </div>
+          <button class="cook-btn" id="cookBtn">🔥 ЖМИ!</button>
+        </div>
+        <div class="dishes" id="dishes"></div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <div class="panel-head">
+        <h2>🎁 Улучшения</h2>
+        <button class="icon-btn" id="closePanel">✕</button>
+      </div>
+      <div class="upgrades" id="upgrades"></div>
+      <div class="panel-stats">
+        <span>🍽️ Накормлено: <b id="servedStat">0</b></span>
+        <span>🔥 Рекорд: <b id="bestCombo">0</b></span>
+      </div>
+      <div class="panel-device">
+        <span>📟 Устройство: <b id="deviceLabel">Компьютер</b></span>
+        <button id="changeDevice">Сменить</button>
+      </div>
+      <button class="reset" id="resetBtn">🔄 Начать заново</button>
+    </aside>
+  </main>
+</div>
+
+<div id="fx"></div>
+<div id="toast"></div>
+
+<!-- сюжетная карточка -->
+<div class="story" id="story">
+  <div class="story-card" id="storyCard">
+    <div class="story-portrait" id="storyPortrait">👵</div>
+    <div class="story-name" id="storyName">Бабушка Мура</div>
+    <h2 class="story-title" id="storyTitle"></h2>
+    <p class="story-text" id="storyText"></p>
+    <div class="story-stats" id="storyStats"></div>
+    <button class="story-btn" id="storyBtn">Дальше ➜</button>
+  </div>
+</div>
+
+<!-- выбор устройства -->
+<div class="picker" id="picker">
+  <div class="picker-card">
+    <div class="picker-logo">🎄</div>
+    <h2>С чего играем?</h2>
+    <p>Выбери устройство — под него подстроится интерфейс столовой</p>
+    <div class="picker-options">
+      <button class="pick" data-mode="phone">
+        <span class="ic">📱</span>
+        <span><b>Телефон</b><small>Крупные кнопки, всё под большим пальцем</small></span>
+      </button>
+      <button class="pick" data-mode="tablet">
+        <span class="ic">📲</span>
+        <span><b>Планшет</b><small>Три ряда столиков и выезжающая панель</small></span>
+      </button>
+      <button class="pick" data-mode="desktop">
+        <span class="ic">💻</span>
+        <span><b>Компьютер</b><small>Полный интерфейс с боковой панелью</small></span>
+      </button>
+    </div>
+    <button class="picker-skip" id="pickerAuto">Определить автоматически</button>
+  </div>
+</div>
+
+<!-- интро -->
+<div class="intro" id="intro">
+  <div class="intro-card">
+    <div id="introPug"></div>
+    <h1>Мопсячья столовая</h1>
+    <p class="lead">Ночь перед Новым годом. В городке Снежкино пахнет корицей и какао, а столовая «У Мопса» — единственное место, открытое до полуночи. Но хозяйка, бабушка Мура, сломала ногу на катке...<br><br>
+    «Внученька, мопсы со всего города идут к нам. Ты справишься. Только помни: в полночь на площади зажигают ёлку, а для этого нужно накормить всех-всех».</p>
+    <div class="rules">
+      <div><span>🍳</span> Нажми на блюдо внизу, чтобы начать готовить</div>
+      <div><span>🎯</span> Лови стрелку в зелёной зоне — 3 попадания</div>
+      <div><span>🐶</span> Готовое блюдо подавай мопсу, нажав на него</div>
+      <div><span>🪙</span> Зарабатывай монеты и покупай улучшения</div>
+    </div>
+    <button class="start-btn" id="startBtn">Открыть столовую 🎄</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (s) => document.querySelector(s);
+
+  /* ================= данные ================= */
+
+  const SCARVES = ['#c8323f', '#2e7d4f', '#2b5fa8', '#7a3fa0', '#d97706'];
+  let pugSeq = 0;
+
+  function pugSvg() {
+    const u = ++pugSeq;
+    const scarf = SCARVES[u % SCARVES.length];
+    return `<svg viewBox="0 -24 140 186" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <radialGradient id="fur${u}" cx="35%" cy="26%" r="85%">
+          <stop offset="0" stop-color="#efc792"/>
+          <stop offset=".5" stop-color="#d9a566"/>
+          <stop offset="1" stop-color="#b17a42"/>
+        </radialGradient>
+        <linearGradient id="muz${u}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5b4234"/>
+          <stop offset="1" stop-color="#382a22"/>
+        </linearGradient>
+        <linearGradient id="hat${u}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ef4257"/>
+          <stop offset="1" stop-color="#b01f32"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="70" cy="148" rx="46" ry="40" fill="url(#fur${u})"/>
+      <path d="M22 64 C9 42 17 20 34 17 C48 14 54 28 50 47 C47 61 34 70 22 64 Z" fill="#4a3427"/>
+      <path d="M118 64 C131 42 123 20 106 17 C92 14 86 28 90 47 C93 61 106 70 118 64 Z" fill="#4a3427"/>
+      <ellipse cx="70" cy="78" rx="47" ry="44" fill="url(#fur${u})"/>
+      <ellipse cx="70" cy="60" rx="35" ry="24" fill="#f2cf9d" opacity=".28"/>
+      <ellipse cx="70" cy="101" rx="26" ry="19" fill="url(#muz${u})"/>
+      <ellipse cx="70" cy="94" rx="8" ry="6" fill="#191311"/>
+      <ellipse cx="67" cy="92" rx="2.6" ry="1.7" fill="#6b5a52" opacity=".7"/>
+      <g class="mouth">
+        <path d="M70 100 L70 105" stroke="#191311" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M59 107 Q70 114 81 107" stroke="#191311" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M64 110 Q70 119 76 110 Z" fill="#e8808f"/>
+      </g>
+      <ellipse cx="37" cy="98" rx="10" ry="6" fill="#e89a8a" opacity=".22"/>
+      <ellipse cx="103" cy="98" rx="10" ry="6" fill="#e89a8a" opacity=".22"/>
+      <g class="eye">
+        <ellipse cx="48" cy="72" rx="9" ry="10.5" fill="#241a14"/>
+        <circle cx="50.5" cy="68.5" r="3.2" fill="#fff"/>
+        <circle cx="45.5" cy="75" r="1.5" fill="#9db9ff" opacity=".75"/>
+      </g>
+      <g class="eye">
+        <ellipse cx="92" cy="72" rx="9" ry="10.5" fill="#241a14"/>
+        <circle cx="94.5" cy="68.5" r="3.2" fill="#fff"/>
+        <circle cx="89.5" cy="75" r="1.5" fill="#9db9ff" opacity=".75"/>
+      </g>
+      <path d="M35 56 Q46 51 57 56" stroke="#a9743d" stroke-width="3" fill="none" stroke-linecap="round" opacity=".65"/>
+      <path d="M83 56 Q94 51 105 56" stroke="#a9743d" stroke-width="3" fill="none" stroke-linecap="round" opacity=".65"/>
+      <path d="M57 46 Q70 41 83 46" stroke="#a9743d" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
+      <path d="M28 116 Q70 133 112 116 L112 131 Q70 149 28 131 Z" fill="${scarf}"/>
+      <path d="M97 130 L97 156 L114 150 L109 127 Z" fill="${scarf}"/>
+      <path d="M97 141 L114 136" stroke="#000" stroke-opacity=".12" stroke-width="3"/>
+      <g>
+        <path d="M30 33 L70 -10 L110 33 Z" fill="url(#hat${u})"/>
+        <rect x="23" y="27" width="94" height="15" rx="7.5" fill="#f7f2ea"/>
+        <circle cx="70" cy="-10" r="9" fill="#f7f2ea"/>
+      </g>
+    </svg>`;
+  }
+
+  const FOODS = [
+    { id: 'milk',   emoji: '🥛', name: 'Молоко',  base: 2,  weight: 34 },
+    { id: 'cookie', emoji: '🍪', name: 'Печенье', base: 4,  weight: 30 },
+    { id: 'meat',   emoji: '🍖', name: 'Мясо',    base: 7,  weight: 22 },
+    { id: 'cake',   emoji: '🎂', name: 'Торт',    base: 12, weight: 14 }
+  ];
+
+  const UPG = [
+    { id: 'seat',     icon: '🪑', name: 'Новый столик',           desc: 'Ещё одно место для голодного мопса', base: 60,  max: 3,  mult: 2.0  },
+    { id: 'food',     icon: '🍖', name: 'Деликатесы',             desc: '+1 монета за каждого мопса',          base: 45,  max: 12, mult: 1.5  },
+    { id: 'patience', icon: '⏳', name: 'Уютная столовая',        desc: 'Мопсы ждут на 22% дольше',           base: 70,  max: 8,  mult: 1.65 },
+    { id: 'elf',      icon: '🎅', name: 'Эльф-помощник',          desc: 'Сам кормит мопсов без твоей помощи', base: 250, max: 5,  mult: 2.1  },
+    { id: 'speed',    icon: '⚡', name: 'Быстрые лапки',          desc: 'Мопсы заходят в столовую чаще',      base: 90,  max: 8,  mult: 1.55 },
+    { id: 'mood',     icon: '🎄', name: 'Праздничное настроение', desc: 'Серия накормленных приносит больше', base: 150, max: 6,  mult: 1.7 }
+  ];
+
+  const SEAT_MAX = 6;
+
+  /* ================= сюжет ================= */
+
+  const STAGES = [
+    {
+      time: '18:00', name: 'Первая смена', goal: 6, patience: 1.0, spawn: 1.0,
+      speaker: 'Бабушка Мура', portrait: 'grandma',
+      text: '«Внученька, я простыла и не встану за плиту... Приготовь мопсам тёплое молоко и печенье — на кухне всё под рукой. Готовь сама, родная, и не подведи их.»',
+      done: 'Мопсы довольны, но за окном уже толпятся новые гости.'
+    },
+    {
+      time: '19:00', name: 'Мороз крепчает', goal: 8, patience: .96, spawn: .95,
+      speaker: 'Барон, мопс-директор', portrait: 'pug',
+      text: '«Гав! На улице минус пятнадцать, мопсы идут косяком. Держи темп, новичок. И не путай заказы — я слежу за каждым печеньем.»',
+      done: 'Барон одобрительно кивает: «Неплохо. Неплохо, человек.»'
+    },
+    {
+      time: '20:00', name: 'Вечерние гости', goal: 10, patience: .92, spawn: .9,
+      speaker: 'Бабушка Мура', portrait: 'grandma',
+      text: '«Вижу, справляешься! Запомни: чем быстрее подаёшь, тем щедрее платят мопсы. Скорость — это всё, милая.»',
+      done: 'Огонь в печи потрескивает, за окном кружится снег.'
+    },
+    {
+      time: '21:00', name: 'Золотой час', goal: 12, patience: .88, spawn: .86,
+      speaker: 'Барон, мопс-директор', portrait: 'pug',
+      text: '«Говорят, в эти часы в столовую заглядывает Золотой мопс. Накормишь его — получишь удачу. Будь начеку, человек!»',
+      done: 'Золотой мопс был здесь. Он подмигнул тебе и оставил монету.'
+    },
+    {
+      time: '22:00', name: 'Гости с площади', goal: 14, patience: .84, spawn: .82,
+      speaker: 'Бабушка Мура', portrait: 'grandma',
+      text: '«Слышишь? На площади уже поют песни. Ёлку зажигают ровно в полночь — если мопсы останутся голодными, праздника не будет.»',
+      done: 'На площади поют песни. Осталось совсем чуть-чуть.'
+    },
+    {
+      time: '23:00', name: 'Последний час', goal: 16, patience: .8, spawn: .78,
+      speaker: 'Барон, мопс-директор', portrait: 'pug',
+      text: '«Гав-гав! Держись! Ещё немного — и весь город будет накормлен. Я горжусь тобой, человек. Только не подведи.»',
+      done: 'Стрелки часов почти встретились...'
+    },
+    {
+      time: '00:00', name: 'Полночь', goal: 20, patience: .76, spawn: .74,
+      speaker: 'Бабушка Мура', portrait: 'grandma',
+      text: '«Полночь, внученька! Последний рывок — и ёлка на площади загорится. Весь город смотрит на нас. Я верю в тебя!»',
+      done: 'Ёлка загорается! Вся площадь лает от радости!'
+    }
+  ];
+
+  const DEFAULT = {
+    money: 0,
+    served: 0,
+    bestCombo: 0,
+    stage: 0,
+    endless: false,
+    muted: false,
+    mode: null,
+    upgrades: { seat: 0, food: 0, patience: 0, elf: 0, speed: 0, mood: 0 }
+  };
+
+  let S = JSON.parse(JSON.stringify(DEFAULT));
+  const KEY = 'pug-cafe-story-v2';
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), data);
+      S.upgrades = Object.assign({}, DEFAULT.upgrades, data.upgrades || {});
+      S.stage = Math.max(0, Math.min(STAGES.length, Number(data.stage) || 0));
+      S.endless = !!data.endless;
+    } catch (e) { /* ignore */ }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        money: S.money, served: S.served, bestCombo: S.bestCombo,
+        stage: S.stage, endless: S.endless, muted: S.muted, upgrades: S.upgrades
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  load();
+  S.seats = Math.min(SEAT_MAX, 3 + S.upgrades.seat);
+
+  /* ================= элементы ================= */
+
+  const seatsEl = $('#seats');
+  const dishesEl = $('#dishes');
+  const stoveEl = $('#stove');
+  const stoveTitle = $('#stoveTitle');
+  const stoveTrack = $('#stoveTrack');
+  const stoveZone = $('#stoveZone');
+  const stoveNeedle = $('#stoveNeedle');
+  const stovePips = $('#stovePips');
+  const upgList = $('#upgrades');
+  const panelEl = $('#panel');
+  const moneyEl = $('#money');
+  const moneyBox = $('#moneyBox');
+  const comboEl = $('#combo');
+  const comboBox = $('#comboBox');
+  const clockEl = $('#clock');
+  const stageNameEl = $('#stageName');
+  const goalFill = $('#goalFill');
+  const goalTextEl = $('#goalText');
+  const servedStat = $('#servedStat');
+  const bestComboEl = $('#bestCombo');
+  const fx = $('#fx');
+  const toastEl = $('#toast');
+  const garlandEl = $('#garland');
+
+  /* ================= состояние ================= */
+
+  let seatEls = [];
+  let pugs = [];
+  let combo = 0;
+  let comboTimer = 0;
+  let spawnTimer = 900;
+  let elfTimer = 5000;
+  let started = false;
+  let paused = true;
+  let stageIndex = S.endless ? STAGES.length : S.stage;
+  let stageServed = 0;
+  let stageEarned = 0;
+  let stageEnding = false;
+  let upgEls = {};
+  let endless = S.endless;
+
+  /* ---------- готовка ---------- */
+  const MAX_READY = 3;
+  let cooking = null;
+  let readyPlates = [];
+  let dishEls = {};
+
+  /* ================= устройство ================= */
+
+  const MODES = { phone: 'Телефон', tablet: 'Планшет', desktop: 'Компьютер' };
+
+  function detectMode() {
+    const w = window.innerWidth;
+    if (w < 700) return 'phone';
+    if (w < 1100) return 'tablet';
+    return 'desktop';
+  }
+
+  function applyMode(mode) {
+    if (!MODES[mode]) mode = 'desktop';
+    document.body.classList.remove('mode-phone', 'mode-tablet', 'mode-desktop');
+    document.body.classList.add('mode-' + mode);
+    S.mode = mode;
+    const label = $('#deviceLabel');
+    if (label) label.textContent = MODES[mode];
+    save();
+  }
+
+  let pickerResume = false;
+
+  function openPicker() {
+    pickerResume = started && !paused;
+    paused = true;
+    document.querySelectorAll('.pick').forEach((b) => b.classList.remove('auto'));
+    $('#picker').classList.remove('hide');
+  }
+
+  function closePicker() {
+    $('#picker').classList.add('hide');
+    if (pickerResume) paused = false;
+    pickerResume = false;
+  }
+
+  /* ================= гирлянда ================= */
+
+  for (let i = 0; i < 22; i++) {
+    const b = document.createElement('i');
+    b.style.animationDelay = (Math.random() * 1.9).toFixed(2) + 's';
+    garlandEl.appendChild(b);
+  }
+
+  /* ================= снег за окном ================= */
+
+  (function initWindowSnow() {
+    const g = document.getElementById('winSnow');
+    if (!g) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i < 28; i++) {
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', (275 + Math.random() * 650).toFixed(0));
+      c.setAttribute('cy', (90 + Math.random() * 260).toFixed(0));
+      c.setAttribute('r', (1.1 + Math.random() * 2.2).toFixed(1));
+      c.setAttribute('fill', '#ffffff');
+      c.setAttribute('opacity', (0.4 + Math.random() * 0.6).toFixed(2));
+      c.style.animation = 'winSnow ' + (5.5 + Math.random() * 6).toFixed(1) + 's linear ' + (-Math.random() * 8).toFixed(1) + 's infinite';
+      g.appendChild(c);
+    }
+  })();
+
+  /* ================= интерфейс ================= */
+
+  function buildSeats() {
+    seatsEl.innerHTML = '';
+    seatEls = [];
+    for (let i = 0; i < SEAT_MAX; i++) {
+      const s = document.createElement('div');
+      s.className = 'seat' + (i < S.seats ? '' : ' locked');
+      s.innerHTML = `
+        <div class="bubble">
+          <svg viewBox="0 0 44 44">
+            <circle class="bg" cx="22" cy="22" r="21"></circle>
+            <circle class="ring" cx="22" cy="22" r="19" transform="rotate(-90 22 22)"></circle>
+          </svg>
+          <span class="food"></span>
+        </div>
+        <div class="pug">${pugSvg()}</div>
+        <div class="table"></div>
+        <div class="mood"></div>`;
+      s.addEventListener('click', () => onSeatClick(i));
+      seatsEl.appendChild(s);
+      seatEls.push(s);
+    }
+  }
+
+  function updateSeats() {
+    S.seats = Math.min(SEAT_MAX, 3 + S.upgrades.seat);
+    seatEls.forEach((s, i) => s.classList.toggle('locked', i >= S.seats));
+  }
+
+  function buildDishes() {
+    dishesEl.innerHTML = '';
+    dishEls = {};
+    FOODS.forEach((f) => {
+      const el = document.createElement('button');
+      el.className = 'dish';
+      el.dataset.id = f.id;
+      el.innerHTML = `<span class="val"></span><span class="count"></span><span class="emoji">${f.emoji}</span><span class="nm">${f.name}</span>`;
+      el.addEventListener('click', () => {
+        if (cooking && cooking.dish === f.id) { attemptHit(); return; }
+        startCooking(f.id);
+      });
+      dishesEl.appendChild(el);
+      dishEls[f.id] = el;
+    });
+    updateDishesUI();
+  }
+
+  function updateDishesUI() {
+    FOODS.forEach((f) => {
+      const el = dishEls[f.id];
+      if (!el) return;
+      const n = readyPlates.filter((p) => p.dish === f.id).length;
+      el.classList.toggle('active', !!cooking && cooking.dish === f.id);
+      el.classList.toggle('ready', n > 0);
+      const c = el.querySelector('.count');
+      c.textContent = n;
+      c.style.display = n ? 'grid' : 'none';
+      el.querySelector('.val').textContent = (f.base + S.upgrades.food) + '🪙';
+    });
+  }
+
+  function updateStoveUI() {
+    if (!cooking) {
+      stoveEl.classList.add('idle');
+      stoveTitle.textContent = '🍳 Выбери блюдо, чтобы начать готовить';
+      stovePips.querySelectorAll('i').forEach((el) => el.classList.remove('on'));
+      stoveZone.style.left = '0%';
+      stoveZone.style.width = '0%';
+      stoveNeedle.style.left = '0%';
+      return;
+    }
+    stoveEl.classList.remove('idle');
+    const f = FOODS.find((x) => x.id === cooking.dish);
+    stoveTitle.textContent = '🔥 Готовим: ' + f.emoji + ' ' + f.name + (cooking.bonus ? ' · бонус +' + cooking.bonus : '');
+    stoveZone.style.left = ((cooking.zone - cooking.half) * 100).toFixed(1) + '%';
+    stoveZone.style.width = (cooking.half * 2 * 100).toFixed(1) + '%';
+    stovePips.querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i < cooking.pips));
+  }
+
+  function refreshServeHints() {
+    pugs.forEach((p) => {
+      if (p.state !== 'waiting') return;
+      const ok = readyPlates.some((x) => x.dish === p.order);
+      seatEls[p.seat].classList.toggle('can-serve', ok);
+    });
+  }
+
+  function startCooking(id) {
+    if (cooking && cooking.dish === id) return;
+    if (readyPlates.length >= MAX_READY) {
+      toast('Стойка переполнена — сначала подай готовые блюда!');
+      SFX.wrong();
+      return;
+    }
+    cooking = { dish: id, pips: 0, pos: 0, dir: 1, zone: randZone(), half: 0.13, bonus: 0 };
+    updateStoveUI();
+    updateDishesUI();
+    SFX.click();
+  }
+
+  function randZone() {
+    return 0.22 + Math.random() * 0.56;
+  }
+
+  function attemptHit() {
+    if (!cooking) return;
+    const diff = Math.abs(cooking.pos - cooking.zone);
+
+    if (diff <= 0.045) {
+      cooking.pips += 1;
+      cooking.bonus += 1;
+      floatTextAt(stoveTrack, 'Идеально! +1', 'perfect');
+      SFX.coin();
+    } else if (diff <= cooking.half) {
+      cooking.pips += 1;
+      floatTextAt(stoveTrack, 'Хорошо!', 'good');
+      SFX.serve();
+    } else {
+      cooking.pips = Math.max(0, cooking.pips - 1);
+      floatTextAt(stoveTrack, 'Мимо!', 'bad');
+      SFX.wrong();
+      stoveEl.classList.remove('shake');
+      void stoveEl.offsetWidth;
+      stoveEl.classList.add('shake');
+    }
+
+    if (cooking.pips >= 3) {
+      const f = FOODS.find((x) => x.id === cooking.dish);
+      readyPlates.push({ dish: cooking.dish, bonus: cooking.bonus });
+      toast('✅ ' + f.emoji + ' ' + f.name + ' готово!');
+      sparklesAt(dishEls[cooking.dish]);
+      SFX.upgrade();
+      cooking = null;
+    } else {
+      cooking.zone = randZone();
+    }
+
+    updateStoveUI();
+    updateDishesUI();
+    refreshServeHints();
+  }
+
+  function buildUpgrades() {
+    upgList.innerHTML = '';
+    upgEls = {};
+    UPG.forEach((u) => {
+      const el = document.createElement('div');
+      el.className = 'upg';
+      el.innerHTML = `
+        <div class="upg-ico">${u.icon}</div>
+        <div class="upg-body">
+          <div class="upg-top"><span class="upg-name">${u.name}</span><span class="upg-lvl">ур. 0</span></div>
+          <p class="upg-desc">${u.desc}</p>
+          <button class="buy">🪙 ${u.base}</button>
+        </div>`;
+      el.querySelector('.buy').addEventListener('click', () => buy(u.id));
+      upgList.appendChild(el);
+      upgEls[u.id] = el;
+    });
+    renderUpgrades();
+  }
+
+  function renderUpgrades() {
+    UPG.forEach((u) => {
+      const lvl = S.upgrades[u.id];
+      const cost = Math.round(u.base * Math.pow(u.mult, lvl));
+      const maxed = lvl >= u.max;
+      const el = upgEls[u.id];
+      if (!el) return;
+      el.querySelector('.upg-lvl').textContent = maxed ? 'МАКС' : 'ур. ' + lvl;
+      const btn = el.querySelector('.buy');
+      btn.textContent = maxed ? '✓ МАКСИМУМ' : '🪙 ' + cost;
+      btn.disabled = maxed || S.money < cost;
+      el.classList.toggle('maxed', maxed);
+    });
+  }
+
+  function currentGoal() {
+    if (endless || stageIndex >= STAGES.length) return Infinity;
+    return STAGES[stageIndex].goal;
+  }
+
+  function updateHUD() {
+    moneyEl.textContent = S.money;
+    const mult = 1 + Math.min(combo, 10) * (0.1 + 0.04 * S.upgrades.mood);
+    comboEl.textContent = '×' + mult.toFixed(1);
+    comboBox.classList.toggle('on', combo > 0);
+
+    if (endless || stageIndex >= STAGES.length) {
+      clockEl.textContent = '✨';
+      stageNameEl.textContent = 'Бесконечный вечер';
+      goalFill.style.width = '100%';
+      goalTextEl.textContent = '∞';
+    } else {
+      const st = STAGES[stageIndex];
+      clockEl.textContent = st.time;
+      stageNameEl.textContent = st.name;
+      goalFill.style.width = Math.min(100, (stageServed / st.goal) * 100) + '%';
+      goalTextEl.textContent = stageServed + ' / ' + st.goal;
+    }
+
+    servedStat.textContent = S.served;
+    bestComboEl.textContent = S.bestCombo;
+    renderUpgrades();
+  }
+
+  function bumpMoney() {
+    moneyBox.classList.remove('bump');
+    void moneyBox.offsetWidth;
+    moneyBox.classList.add('bump');
+  }
+
+  /* ================= звук ================= */
+
+  let audioCtx = null;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) { try { audioCtx = new Ctx(); } catch (e) { audioCtx = null; } }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function tone(freq, dur, type, vol, delay) {
+    if (!audioCtx || S.muted) return;
+    const t = audioCtx.currentTime + (delay || 0);
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.12));
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(t);
+    o.stop(t + (dur || 0.12) + 0.03);
+  }
+
+  const SFX = {
+    serve() { tone(660, 0.08, 'triangle', 0.12); tone(990, 0.14, 'triangle', 0.1, 0.07); },
+    coin() { tone(1320, 0.09, 'sine', 0.09); tone(1760, 0.12, 'sine', 0.07, 0.05); },
+    wrong() { tone(180, 0.16, 'sawtooth', 0.06); },
+    angry() { tone(150, 0.22, 'sawtooth', 0.07); tone(110, 0.3, 'sawtooth', 0.06, 0.1); },
+    upgrade() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.13, 'triangle', 0.09, i * 0.08)); },
+    ny() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.2, 'triangle', 0.1, i * 0.11)); },
+    click() { tone(880, 0.05, 'sine', 0.05); }
+  };
+
+  /* ================= эффекты ================= */
+
+  function floatTextAt(el, text, cls) {
+    const r = el.getBoundingClientRect();
+    const d = document.createElement('div');
+    d.className = 'float ' + (cls || '');
+    d.textContent = text;
+    d.style.left = (r.left + r.width / 2) + 'px';
+    d.style.top = (r.top + r.height * 0.32) + 'px';
+    fx.appendChild(d);
+    d.animate([
+      { transform: 'translate(-50%,-50%) scale(.5)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.2 },
+      { transform: 'translate(-50%,-50%) translateY(-58px) scale(1)', opacity: 0 }
+    ], { duration: 1200, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => d.remove();
+  }
+
+  function spawnHearts(seat) {
+    const r = seat.getBoundingClientRect();
+    const emojis = ['💖', '💛', '💚', '🧡'];
+    for (let i = 0; i < 3; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = emojis[(Math.random() * emojis.length) | 0];
+      h.style.left = (r.left + r.width / 2 + (Math.random() * 44 - 22)) + 'px';
+      h.style.top = (r.top + r.height * 0.2) + 'px';
+      fx.appendChild(h);
+      h.animate([
+        { transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 },
+        { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: 0.3 },
+        { transform: 'translate(-50%,-50%) translateY(-54px) scale(.9)', opacity: 0 }
+      ], { duration: 950, delay: i * 110, easing: 'ease-out' }).onfinish = () => h.remove();
+    }
+  }
+
+  function sparklesAt(el) {
+    const r = el.getBoundingClientRect();
+    for (let i = 0; i < 14; i++) {
+      const d = document.createElement('div');
+      d.className = 'spark';
+      const hue = Math.floor(Math.random() * 360);
+      d.style.background = 'hsl(' + hue + ' 100% 68%)';
+      d.style.color = 'hsl(' + hue + ' 100% 68%)';
+      d.style.left = (r.left + r.width / 2) + 'px';
+      d.style.top = (r.top + r.height / 2) + 'px';
+      fx.appendChild(d);
+      const a = Math.random() * Math.PI * 2;
+      const rad = 30 + Math.random() * 60;
+      d.animate([
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+        { transform: 'translate(calc(-50% + ' + Math.cos(a) * rad + 'px), calc(-50% + ' + Math.sin(a) * rad + 'px)) scale(.2)', opacity: 0 }
+      ], { duration: 650 + Math.random() * 300, easing: 'cubic-bezier(.1,.7,.4,1)' }).onfinish = () => d.remove();
+    }
+  }
+
+  function flyCoins(fromEl, count) {
+    const from = fromEl.getBoundingClientRect();
+    const to = moneyBox.getBoundingClientRect();
+    const sx = from.left + from.width / 2;
+    const sy = from.top + from.height * 0.32;
+    const ex = to.left + to.width / 2;
+    const ey = to.top + to.height / 2;
+    const cx = (sx + ex) / 2 + (Math.random() * 90 - 45);
+    const cy = Math.min(sy, ey) - 110;
+
+    for (let i = 0; i < count; i++) {
+      const c = document.createElement('div');
+      c.className = 'coin-fly';
+      c.textContent = '🪙';
+      fx.appendChild(c);
+      const frames = [];
+      for (let step = 0; step <= 12; step++) {
+        const u = step / 12;
+        const x = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * cx + u * u * ex;
+        const y = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * cy + u * u * ey;
+        frames.push({
+          transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%) scale(' + (1 - 0.25 * u).toFixed(2) + ')',
+          opacity: u > 0.85 ? (1 - u) / 0.15 : 1
+        });
+      }
+      c.animate(frames, { duration: 720 + i * 80, delay: i * 70, easing: 'linear', fill: 'forwards' }).onfinish = () => c.remove();
+    }
+  }
+
+  function burst(x, y) {
+    for (let i = 0; i < 30; i++) {
+      const d = document.createElement('div');
+      d.className = 'spark';
+      const hue = Math.floor(Math.random() * 360);
+      d.style.background = 'hsl(' + hue + ' 100% 66%)';
+      d.style.color = 'hsl(' + hue + ' 100% 66%)';
+      d.style.left = x + 'px';
+      d.style.top = y + 'px';
+      fx.appendChild(d);
+      const a = Math.random() * Math.PI * 2;
+      const rad = 50 + Math.random() * 130;
+      d.animate([
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+        { transform: 'translate(calc(-50% + ' + Math.cos(a) * rad + 'px), calc(-50% + ' + Math.sin(a) * rad + 'px)) scale(.15)', opacity: 0 }
+      ], { duration: 800 + Math.random() * 600, easing: 'cubic-bezier(.1,.7,.4,1)' }).onfinish = () => d.remove();
+    }
+  }
+
+  function fireworks() {
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => {
+        burst(
+          window.innerWidth * (0.15 + Math.random() * 0.7),
+          window.innerHeight * (0.12 + Math.random() * 0.5)
+        );
+      }, i * 280);
+    }
+  }
+
+  let toastTimerId = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimerId);
+    toastTimerId = setTimeout(() => toastEl.classList.remove('show'), 2800);
+  }
+
+  /* ================= сюжетные карточки ================= */
+
+  let typeTimer = null;
+  let typing = false;
+  let currentStoryText = '';
+  let storyOnNext = null;
+
+  function setPortrait(kind) {
+    const el = $('#storyPortrait');
+    if (kind === 'pug') {
+      el.innerHTML = pugSvg();
+    } else {
+      el.textContent = '👵';
+    }
+  }
+
+  function typeText(el, text) {
+    clearInterval(typeTimer);
+    typing = true;
+    let i = 0;
+    el.textContent = '';
+    typeTimer = setInterval(() => {
+      i += 1;
+      el.textContent = text.slice(0, i);
+      if (i >= text.length) { clearInterval(typeTimer); typing = false; }
+    }, 16);
+  }
+
+  function finishTyping() {
+    clearInterval(typeTimer);
+    typing = false;
+    $('#storyText').textContent = currentStoryText;
+  }
+
+  function showStory(opts) {
+    currentStoryText = opts.text || '';
+    storyOnNext = opts.onNext || null;
+    const titleEl = $('#storyTitle');
+    titleEl.textContent = opts.title || '';
+    titleEl.classList.toggle('big', !!opts.big);
+    $('#storyName').textContent = opts.speaker || '';
+    setPortrait(opts.portrait);
+    const statsEl = $('#storyStats');
+    statsEl.textContent = opts.stats || '';
+    statsEl.style.display = opts.stats ? 'block' : 'none';
+    $('#storyBtn').textContent = opts.btnText || 'Дальше ➜';
+    $('#story').classList.add('show');
+    typeText($('#storyText'), currentStoryText);
+  }
+
+  function storyAdvance() {
+    if (typing) { finishTyping(); return; }
+    $('#story').classList.remove('show');
+    const cb = storyOnNext;
+    storyOnNext = null;
+    if (cb) cb();
+  }
+
+  $('#storyBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    initAudio();
+    SFX.click();
+    storyAdvance();
+  });
+
+  $('#storyCard').addEventListener('click', () => {
+    if (typing) finishTyping();
+  });
+
+  /* ================= игровая логика ================= */
+
+  function pickFood() {
+    const total = FOODS.reduce((a, f) => a + f.weight, 0);
+    let r = Math.random() * total;
+    for (const f of FOODS) {
+      if ((r -= f.weight) <= 0) return f;
+    }
+    return FOODS[0];
+  }
+
+  function stageTune() {
+    if (endless || stageIndex >= STAGES.length) {
+      return { patience: .74, spawn: .7 };
+    }
+    const st = STAGES[stageIndex];
+    return { patience: st.patience, spawn: st.spawn };
+  }
+
+  function patienceTime() {
+    const t = stageTune();
+    return 22000 * (1 + 0.22 * S.upgrades.patience) * t.patience;
+  }
+
+  function spawnInterval() {
+    const t = stageTune();
+    return (9000 * t.spawn) / (1 + 0.15 * S.upgrades.speed);
+  }
+
+  function elfInterval() {
+    return Math.max(2200, 8500 - 1200 * S.upgrades.elf);
+  }
+
+  function comboMult() {
+    return 1 + Math.min(combo, 10) * (0.1 + 0.04 * S.upgrades.mood);
+  }
+
+  function goldenChance() {
+    return Math.min(0.2, 0.05 + stageIndex * 0.012);
+  }
+
+  function trySpawn() {
+    const free = [];
+    for (let i = 0; i < S.seats; i++) {
+      const busy = pugs.some((p) => p.seat === i);
+      if (!busy) free.push(i);
+    }
+    if (!free.length) return;
+
+    const seatIndex = free[(Math.random() * free.length) | 0];
+    const food = pickFood();
+    const seat = seatEls[seatIndex];
+    const pt = patienceTime();
+    const golden = Math.random() < goldenChance();
+
+    const pug = {
+      seat: seatIndex,
+      order: food.id,
+      state: 'waiting',
+      patience: pt,
+      maxPatience: pt,
+      golden: golden,
+      ring: seat.querySelector('.ring'),
+      foodEl: seat.querySelector('.food'),
+      moodEl: seat.querySelector('.mood'),
+      mood: ''
+    };
+
+    pug.foodEl.textContent = food.emoji;
+    pug.moodEl.textContent = '';
+    pug.moodEl.classList.remove('on');
+    pug.ring.style.strokeDashoffset = 0;
+    pug.ring.style.stroke = '#7ef0b2';
+
+    seat.classList.remove('eating', 'angry', 'leaving', 'from-left', 'from-right');
+    seat.classList.add('has', 'waiting', 'entering', Math.random() < 0.5 ? 'from-left' : 'from-right');
+    seat.classList.toggle('golden', golden);
+
+    pugs.push(pug);
+
+    setTimeout(() => seat.classList.remove('entering'), 760);
+
+    if (golden) {
+      toast('✨ Золотой мопс! ×3 монет за заказ');
+      sparklesAt(seat);
+    }
+    refreshServeHints();
+  }
+
+  function onSeatClick(i) {
+    const pug = pugs.find((p) => p.seat === i && p.state === 'waiting');
+    if (!pug) return;
+    tryServe(pug);
+  }
+
+  function say(seat) {
+    const phrases = ['Ням!', 'Спасибо!', 'Гав!', 'Вкусно!', 'Ещё!', '🍖'];
+    floatTextAt(seat, phrases[(Math.random() * phrases.length) | 0], 'say');
+  }
+
+  function tryServe(pug) {
+    if (!pugs.includes(pug) || pug.state !== 'waiting') return;
+
+    const food = FOODS.find((f) => f.id === pug.order);
+    const plateIdx = readyPlates.findIndex((p) => p.dish === pug.order);
+    if (plateIdx < 0) {
+      const seat = seatEls[pug.seat];
+      seat.classList.remove('shake');
+      void seat.offsetWidth;
+      seat.classList.add('shake');
+      floatTextAt(seat, 'Сначала приготовь ' + food.emoji, 'hint');
+      SFX.wrong();
+      if (!cooking) startCooking(pug.order);
+      return;
+    }
+
+    const plate = readyPlates.splice(plateIdx, 1)[0];
+    let value = Math.max(1, Math.round((food.base + S.upgrades.food + plate.bonus) * comboMult()));
+    if (pug.golden) value *= 3;
+
+    S.money += value;
+    S.served += 1;
+    stageServed += 1;
+    stageEarned += value;
+    combo += 1;
+    comboTimer = 4200;
+    S.bestCombo = Math.max(S.bestCombo, combo);
+
+    pug.state = 'eating';
+    const seat = seatEls[pug.seat];
+    seat.classList.remove('waiting', 'can-serve');
+    seat.classList.add('eating');
+    seat.classList.remove('golden');
+
+    spawnHearts(seat);
+    floatTextAt(seat, '+' + value, 'coin');
+    sparklesAt(seat);
+    say(seat);
+    flyCoins(seat, Math.min(4, 1 + Math.floor(value / 4)));
+    SFX.serve();
+    setTimeout(() => SFX.coin(), 90);
+
+    bumpMoney();
+    updateHUD();
+    updateDishesUI();
+    refreshServeHints();
+    save();
+
+    setTimeout(() => {
+      if (pugs.includes(pug) && pug.state === 'eating') leave(pug);
+    }, 1050);
+
+    const goal = currentGoal();
+    if (goal !== Infinity && !stageEnding && stageServed >= goal) {
+      stageEnding = true;
+      setTimeout(onGoalReached, 900);
+    }
+  }
+
+  function leave(pug) {
+    if (!pugs.includes(pug)) return;
+    pug.state = 'leaving';
+    const seat = seatEls[pug.seat];
+    seat.classList.remove('waiting', 'eating', 'angry', 'entering', 'from-left', 'from-right');
+    seat.classList.add('leaving');
+    setTimeout(() => {
+      seat.classList.remove('has', 'leaving', 'golden', 'can-serve');
+      pugs = pugs.filter((p) => p !== pug);
+      refreshServeHints();
+    }, 480);
+  }
+
+  function angry(pug) {
+    if (!pugs.includes(pug)) return;
+    pug.state = 'angry';
+    combo = 0;
+    comboTimer = 0;
+    const seat = seatEls[pug.seat];
+    seat.classList.remove('waiting', 'can-serve');
+    seat.classList.add('angry');
+    floatTextAt(seat, '😠', 'angry');
+    SFX.angry();
+    updateHUD();
+    setTimeout(() => {
+      if (pugs.includes(pug) && pug.state === 'angry') leave(pug);
+    }, 750);
+  }
+
+  function clearAllPugs() {
+    pugs.forEach((p) => {
+      const seat = seatEls[p.seat];
+      if (seat) seat.className = 'seat' + (p.seat >= S.seats ? ' locked' : '');
+    });
+    pugs = [];
+  }
+
+  /* ================= смена этапов ================= */
+
+  function startStage(i) {
+    stageIndex = i;
+    endless = false;
+    S.stage = i;
+    S.endless = false;
+    stageServed = 0;
+    stageEarned = 0;
+    stageEnding = false;
+    paused = true;
+    updateHUD();
+    save();
+
+    const st = STAGES[i];
+    showStory({
+      title: '🕰️ ' + st.time + ' · ' + st.name,
+      speaker: st.speaker,
+      portrait: st.portrait,
+      text: st.text,
+      btnText: 'Встать за стойку',
+      onNext: () => { paused = false; spawnTimer = 500; }
+    });
+  }
+
+  function onGoalReached() {
+    paused = true;
+    stageEnding = false;
+    const st = STAGES[stageIndex];
+    const bonus = 40 + stageIndex * 25;
+    S.money += bonus;
+    stageEarned += bonus;
+    bumpMoney();
+    updateHUD();
+    SFX.upgrade();
+    clearAllPugs();
+    if (stageIndex < STAGES.length - 1) S.stage = stageIndex + 1;
+    save();
+
+    if (stageIndex >= STAGES.length - 1) {
+      setTimeout(showEnding, 450);
+    } else {
+      showStory({
+        title: '✅ Час окончен! ' + st.time,
+        speaker: st.speaker,
+        portrait: st.portrait,
+        text: st.done,
+        stats: 'Накормлено: ' + stageServed + ' · Заработано за час: ' + stageEarned + ' 🪙 · Бонус: +' + bonus,
+        btnText: 'Дальше ➜',
+        onNext: () => startStage(stageIndex + 1)
+      });
+    }
+  }
+
+  function showEnding() {
+    fireworks();
+    SFX.ny();
+    showStory({
+      title: '🎄 С Новым годом!',
+      big: true,
+      speaker: 'Бабушка Мура',
+      portrait: 'grandma',
+      text: '«Ёлка на площади зажглась! Весь город лает от радости, а ты, внученька, — лучшая хозяюшка в Снежкино. Спасибо тебе...»',
+      stats: 'Всего накормлено: ' + S.served + ' · Рекорд серии: ' + S.bestCombo,
+      btnText: 'Играть дальше ✨',
+      onNext: () => {
+        endless = true;
+        stageIndex = STAGES.length;
+        S.endless = true;
+        S.stage = STAGES.length;
+        stageServed = 0;
+        stageEarned = 0;
+        stageEnding = false;
+        paused = false;
+        spawnTimer = 600;
+        updateHUD();
+        save();
+      }
+    });
+  }
+
+  /* ================= покупки ================= */
+
+  function buy(id) {
+    const u = UPG.find((x) => x.id === id);
+    const lvl = S.upgrades[id];
+    if (lvl >= u.max) return;
+
+    const cost = Math.round(u.base * Math.pow(u.mult, lvl));
+    if (S.money < cost) {
+      toast('Не хватает монет! 🪙');
+      SFX.wrong();
+      return;
+    }
+
+    S.money -= cost;
+    S.upgrades[id] += 1;
+    SFX.upgrade();
+    toast(u.icon + ' ' + u.name + ' — уровень ' + S.upgrades[id] + '!');
+
+    if (id === 'seat') {
+      updateSeats();
+      sparklesAt(seatEls[S.seats - 1]);
+    }
+    if (id === 'elf') elfTimer = 2500;
+
+    bumpMoney();
+    updateHUD();
+    updateDishesUI();
+    save();
+  }
+
+  /* ================= цикл ================= */
+
+  function update(dt) {
+    if (cooking) {
+      cooking.pos += cooking.dir * (dt / 950);
+      if (cooking.pos >= 1) { cooking.pos = 1; cooking.dir = -1; }
+      if (cooking.pos <= 0) { cooking.pos = 0; cooking.dir = 1; }
+      stoveNeedle.style.left = (cooking.pos * 100).toFixed(2) + '%';
+    }
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      trySpawn();
+      spawnTimer = spawnInterval();
+    }
+
+    for (const p of pugs) {
+      if (p.state !== 'waiting') continue;
+      p.patience -= dt;
+      const ratio = Math.max(0, p.patience / p.maxPatience);
+      p.ring.style.strokeDashoffset = (119.4 * (1 - ratio)).toFixed(1);
+      p.ring.style.stroke = ratio < 0.3 ? '#ff6b6b' : ratio < 0.6 ? '#ffd166' : '#7ef0b2';
+
+      let mood = '';
+      if (ratio < 0.3) mood = '😠';
+      else if (ratio < 0.6) mood = '😣';
+      if (mood !== p.mood) {
+        p.mood = mood;
+        p.moodEl.textContent = mood;
+        p.moodEl.classList.toggle('on', !!mood);
+      }
+
+      if (p.patience <= 0) angry(p);
+    }
+
+    if (combo > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) {
+        combo = 0;
+        updateHUD();
+      }
+    }
+
+    if (S.upgrades.elf > 0) {
+      elfTimer -= dt;
+      if (elfTimer <= 0) {
+        elfTimer = elfInterval();
+        if (readyPlates.length < MAX_READY) {
+          const waiting = pugs.filter((p) => p.state === 'waiting').map((p) => p.order);
+          const id = waiting.length
+            ? waiting[(Math.random() * waiting.length) | 0]
+            : FOODS[(Math.random() * FOODS.length) | 0].id;
+          const f = FOODS.find((x) => x.id === id);
+          readyPlates.push({ dish: id, bonus: 0 });
+          toast('🎅 Эльф приготовил: ' + f.emoji + ' ' + f.name);
+          sparklesAt(dishEls[id]);
+          SFX.upgrade();
+          updateDishesUI();
+          refreshServeHints();
+        }
+      }
+    }
+  }
+
+  let last = performance.now();
+
+  function loop(now) {
+    const dt = Math.min(60, now - last);
+    last = now;
+    if (started && !paused) update(dt);
+    requestAnimationFrame(loop);
+  }
+
+  /* ================= слушатели ================= */
+
+  $('#startBtn').addEventListener('click', () => {
+    initAudio();
+    SFX.click();
+    $('#intro').classList.add('hide');
+    started = true;
+    if (endless || stageIndex >= STAGES.length) {
+      paused = false;
+      spawnTimer = 600;
+      updateHUD();
+    } else {
+      startStage(stageIndex);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key >= '1' && e.key <= '4') {
+      const f = FOODS[Number(e.key) - 1];
+      if (f) {
+        if (cooking && cooking.dish === f.id) attemptHit();
+        else startCooking(f.id);
+      }
+    }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      attemptHit();
+    }
+  });
+
+  $('#muteBtn').addEventListener('click', () => {
+    initAudio();
+    S.muted = !S.muted;
+    $('#muteBtn').textContent = S.muted ? '🔇' : '🔊';
+    save();
+  });
+
+  $('#panelBtn').addEventListener('click', () => {
+    panelEl.classList.toggle('open');
+    SFX.click();
+  });
+
+  $('#closePanel').addEventListener('click', () => {
+    panelEl.classList.remove('open');
+    SFX.click();
+  });
+
+  // закрыть панель улучшений тапом мимо неё
+  document.addEventListener('click', (e) => {
+    if (!panelEl.classList.contains('open')) return;
+    if (panelEl.contains(e.target) || (e.target.closest && e.target.closest('#panelBtn'))) return;
+    panelEl.classList.remove('open');
+  });
+
+  // большая зона нажатия для готовки — вся плита
+  stoveEl.addEventListener('click', attemptHit);
+
+  document.querySelectorAll('.pick').forEach((b) => {
+    b.addEventListener('click', () => {
+      initAudio();
+      SFX.click();
+      applyMode(b.dataset.mode);
+      closePicker();
+    });
+  });
+
+  $('#pickerAuto').addEventListener('click', () => {
+    initAudio();
+    SFX.click();
+    applyMode(detectMode());
+    closePicker();
+  });
+
+  $('#changeDevice').addEventListener('click', () => {
+    SFX.click();
+    openPicker();
+  });
+
+  let resetArmed = false;
+  let resetArmTimer = null;
+
+  $('#resetBtn').addEventListener('click', () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      $('#resetBtn').textContent = '⚠️ Точно? Нажми ещё раз';
+      clearTimeout(resetArmTimer);
+      resetArmTimer = setTimeout(() => {
+        resetArmed = false;
+        $('#resetBtn').textContent = '🔄 Начать заново';
+      }, 3200);
+      return;
+    }
+    resetArmed = false;
+    clearTimeout(resetArmTimer);
+    $('#resetBtn').textContent = '🔄 Начать заново';
+
+    const keepMode = S.mode;
+    S = JSON.parse(JSON.stringify(DEFAULT));
+    S.mode = keepMode;
+    S.seats = 3;
+    pugs = [];
+    cooking = null;
+    readyPlates = [];
+    combo = 0;
+    comboTimer = 0;
+    spawnTimer = 900;
+    elfTimer = 5000;
+    stageIndex = 0;
+    stageServed = 0;
+    stageEarned = 0;
+    stageEnding = false;
+    endless = false;
+    paused = true;
+    seatEls.forEach((s) => { s.className = 'seat'; });
+    updateSeats();
+    $('#muteBtn').textContent = '🔊';
+    updateHUD();
+    save();
+    startStage(0);
+    SFX.upgrade();
+  });
+
+  /* ================= запуск ================= */
+
+  $('#introPug').innerHTML = pugSvg();
+  buildSeats();
+  updateSeats();
+  buildDishes();
+  buildUpgrades();
+  updateHUD();
+  $('#muteBtn').textContent = S.muted ? '🔇' : '🔊';
+  if (S.mode && MODES[S.mode]) {
+    applyMode(S.mode);
+    $('#picker').classList.add('hide');
+  } else {
+    const auto = detectMode();
+    document.querySelectorAll('.pick').forEach((b) => b.classList.toggle('auto', b.dataset.mode === auto));
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
